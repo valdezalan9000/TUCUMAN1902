@@ -9,7 +9,13 @@ import {
 } from "react";
 import { localAuthService } from "../services/localAuth";
 import { readStorage, writeStorage } from "../services/storage";
-import type { AuthUser, LoginPayload, RegisterPayload } from "../types/auth";
+import type {
+  AuthUser,
+  ChangePasswordPayload,
+  LoginPayload,
+  RegisterPayload,
+  UpdateProfilePayload,
+} from "../types/auth";
 
 type AuthStatus = "loading" | "authenticated" | "anonymous";
 
@@ -19,6 +25,8 @@ interface AuthContextValue {
   status: AuthStatus;
   login: (payload: LoginPayload) => Promise<AuthUser>;
   register: (payload: RegisterPayload) => Promise<AuthUser>;
+  updateProfile: (payload: UpdateProfilePayload) => Promise<AuthUser>;
+  changePassword: (payload: ChangePasswordPayload) => Promise<void>;
   logout: () => void;
 }
 
@@ -93,6 +101,25 @@ function AuthProvider({ children }: { children: ReactNode }) {
     [persistSession],
   );
 
+  const updateProfile = useCallback(
+    async (payload: UpdateProfilePayload) => {
+      if (!token) throw new Error("Sesión inválida");
+      const profile = await localAuthService.updateProfile(token, payload);
+      setUser(profile);
+      writeStorage(USER_KEY, profile);
+      return profile;
+    },
+    [token],
+  );
+
+  const changePassword = useCallback(
+    async (payload: ChangePasswordPayload) => {
+      if (!token) throw new Error("Sesión inválida");
+      await localAuthService.changePassword(token, payload);
+    },
+    [token],
+  );
+
   const logout = useCallback(() => {
     setToken(null);
     setUser(null);
@@ -102,8 +129,17 @@ function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, token, status, login, register, logout }),
-    [user, token, status, login, register, logout],
+    () => ({
+      user,
+      token,
+      status,
+      login,
+      register,
+      updateProfile,
+      changePassword,
+      logout,
+    }),
+    [user, token, status, login, register, updateProfile, changePassword, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

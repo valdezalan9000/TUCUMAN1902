@@ -7,7 +7,9 @@ import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { useFavorites } from "../../context/FavoritesContext";
 import { useSettings } from "../../context/SettingsContext";
+import { capitalize } from "../../services/format";
 import { CartIcon, HeartIcon, MenuIcon, SearchIcon, UserIcon } from "../ui/icons";
+import { AccountMenu } from "./AccountMenu";
 
 const links = [
   { to: "/", label: "Inicio", end: true },
@@ -86,12 +88,7 @@ function Navbar() {
             {count > 0 && <span className="icon-button__count">{count}</span>}
           </Link>
           {user ? (
-            <div className="nav-user">
-              <span className="nav-user__name">Hola, {user.name}</span>
-              <button type="button" className="nav-user__logout" onClick={logout}>
-                Salir
-              </button>
-            </div>
+            <AccountMenu />
           ) : (
             <Link className="icon-button" to="/login" aria-label="Ingresar a mi cuenta">
               <UserIcon size={19} />
@@ -124,16 +121,31 @@ function Navbar() {
             Carrito
           </Link>
           {user ? (
-            <button
-              type="button"
-              className="mobile-panel__logout"
-              onClick={() => {
-                logout();
-                setMobileOpen(false);
-              }}
-            >
-              Cerrar sesión ({user.name})
-            </button>
+            <>
+              <div className="mobile-account">
+                <strong>Hola, {capitalize(user.name)}</strong>
+                <span>{user.email}</span>
+              </div>
+              <NavLink to="/cuenta/perfil" onClick={() => setMobileOpen(false)}>
+                Mi perfil
+              </NavLink>
+              <NavLink to="/cuenta/compras" onClick={() => setMobileOpen(false)}>
+                Mis compras
+              </NavLink>
+              <NavLink to="/cuenta/seguridad" onClick={() => setMobileOpen(false)}>
+                Seguridad
+              </NavLink>
+              <button
+                type="button"
+                className="mobile-panel__logout"
+                onClick={() => {
+                  logout();
+                  setMobileOpen(false);
+                }}
+              >
+                Cerrar sesión
+              </button>
+            </>
           ) : (
             <>
               <Link to="/login" onClick={() => setMobileOpen(false)}>

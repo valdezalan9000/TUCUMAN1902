@@ -94,6 +94,8 @@
 - Backend listo para autenticar con JWT; el frontend todavía no lo consume.
 - Frontend: `AuthContext` con persistencia en `localStorage`, `LoginPage` y `RegisterPage` con React Hook Form + Zod, navbar con nombre y cierre de sesión.
 - Autenticación local temporal: los usuarios registrados se guardan en `localStorage` (`almarx:auth-users`) con contraseña hasheada y el login valida contra ese almacenamiento.
+- Menú de cuenta en el navbar (desktop y móvil) con acceso a Mi perfil, Mis compras, Mis favoritos, Mi carrito, Seguridad y Cerrar sesión.
+- Páginas protegidas `/cuenta/perfil`, `/cuenta/compras` y `/cuenta/seguridad`: edición de datos personales, historial vacío con CTA y cambio de contraseña local.
 - Tests de casos de uso y rutas de autenticación.
 
 ### Pendiente de Etapa 3

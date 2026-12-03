@@ -2,8 +2,10 @@ import { readStorage, writeStorage } from "./storage";
 import type {
   AuthResponse,
   AuthUser,
+  ChangePasswordPayload,
   LoginPayload,
   RegisterPayload,
+  UpdateProfilePayload,
 } from "../types/auth";
 
 const USERS_KEY = "auth-users";
@@ -57,6 +59,10 @@ function toAuthUser(user: StoredUser): AuthUser {
   };
 }
 
+function getTokenId(token: string): string {
+  return token.startsWith(TOKEN_PREFIX) ? token.slice(TOKEN_PREFIX.length) : "";
+}
+
 async function register(payload: RegisterPayload): Promise<AuthResponse> {
   const email = normalizeEmail(payload.email);
   const users = readUsers();
@@ -107,7 +113,7 @@ async function login(payload: LoginPayload): Promise<AuthResponse> {
 }
 
 async function getProfile(token: string): Promise<AuthUser> {
-  const id = token.startsWith(TOKEN_PREFIX) ? token.slice(TOKEN_PREFIX.length) : "";
+  const id = getTokenId(token);
   const storedUser = readUsers().find((user) => user.id === id);
   if (!storedUser) {
     throw new Error("Sesión inválida");
@@ -115,6 +121,71 @@ async function getProfile(token: string): Promise<AuthUser> {
   return toAuthUser(storedUser);
 }
 
-const localAuthService = { login, register, getProfile };
+async function updateProfile(
+  token: string,
+  payload: UpdateProfilePayload,
+): Promise<AuthUser> {
+  const id = getTokenId(token);
+  const users = readUsers();
+  const index = users.findIndex((user) => user.id === id);
+  if (index === -1) {
+    throw new Error("Sesión inválida");
+  }
+
+  const email = normalizeEmail(payload.email);
+  const duplicated = users.some(
+    (user, userIndex) => userIndex !== index && user.email === email,
+  );
+  if (duplicated) {
+    throw new Error("El correo ya está en uso");
+  }
+
+  const updatedUser: StoredUser = {
+    ...users[index],
+    name: payload.name.trim(),
+    lastname: payload.lastname.trim(),
+    email,
+  };
+
+  const nextUsers = [...users];
+  nextUsers[index] = updatedUser;
+  writeUsers(nextUsers);
+
+  return toAuthUser(updatedUser);
+}
+
+async function changePassword(
+  token: string,
+  payload: ChangePasswordPayload,
+): Promise<void> {
+  const id = getTokenId(token);
+  const users = readUsers();
+  const index = users.findIndex((user) => user.id === id);
+  if (index === -1) {
+    throw new Error("Sesión inválida");
+  }
+
+  const currentHash = await hashPassword(payload.currentPassword);
+  if (currentHash !== users[index].passwordHash) {
+    throw new Error("La contraseña actual no es correcta");
+  }
+
+  const newHash = await hashPassword(payload.newPassword);
+  if (newHash === users[index].passwordHash) {
+    throw new Error("La nueva contraseña debe ser diferente a la actual");
+  }
+
+  const nextUsers = [...users];
+  nextUsers[index] = { ...users[index], passwordHash: newHash };
+  writeUsers(nextUsers);
+}
+
+const localAuthService = {
+  login,
+  register,
+  getProfile,
+  updateProfile,
+  changePassword,
+};
 
 export { localAuthService };

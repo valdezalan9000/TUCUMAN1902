@@ -62,10 +62,45 @@ const registerSchema = z
     path: ["confirmPassword"],
   });
 
+const updateProfileSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "El nombre debe tener al menos 2 caracteres")
+    .max(80, "El nombre es demasiado largo"),
+  lastname: z
+    .string()
+    .trim()
+    .min(2, "El apellido debe tener al menos 2 caracteres")
+    .max(80, "El apellido es demasiado largo"),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Ingresá tu correo")
+    .email("Ingresá un correo válido"),
+});
+
+const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
+    newPassword: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Las contraseñas no coinciden",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: "La nueva contraseña debe ser diferente a la actual",
+    path: ["newPassword"],
+  });
+
 type ProductDTO = z.infer<typeof productSchema>;
 type SearchDTO = z.infer<typeof searchSchema>;
 type LoginDTO = z.infer<typeof loginSchema>;
 type RegisterDTO = z.infer<typeof registerSchema>;
+type UpdateProfileDTO = z.infer<typeof updateProfileSchema>;
+type ChangePasswordDTO = z.infer<typeof changePasswordSchema>;
 
 export {
   CURRENCIES,
@@ -74,8 +109,12 @@ export {
   searchSchema,
   loginSchema,
   registerSchema,
+  updateProfileSchema,
+  changePasswordSchema,
   type ProductDTO,
   type SearchDTO,
   type LoginDTO,
   type RegisterDTO,
+  type UpdateProfileDTO,
+  type ChangePasswordDTO,
 };

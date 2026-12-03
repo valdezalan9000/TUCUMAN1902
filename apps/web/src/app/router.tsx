@@ -1,5 +1,10 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { RequireAuth } from "../components/auth/RequireAuth";
 import { Layout } from "../components/layout/Layout";
+import { AccountLayout } from "../pages/account/AccountLayout";
+import { ProfilePage } from "../pages/account/ProfilePage";
+import { PurchasesPage } from "../pages/account/PurchasesPage";
+import { SecurityPage } from "../pages/account/SecurityPage";
 import { CartPage } from "../pages/CartPage";
 import { CatalogPage } from "../pages/CatalogPage";
 import { CategoriesPage } from "../pages/CategoriesPage";
@@ -35,6 +40,14 @@ function AppRoutes() {
         <Route path="favoritos" element={<FavoritesPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="registro" element={<RegisterPage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="cuenta" element={<AccountLayout />}>
+            <Route index element={<Navigate to="perfil" replace />} />
+            <Route path="perfil" element={<ProfilePage />} />
+            <Route path="compras" element={<PurchasesPage />} />
+            <Route path="seguridad" element={<SecurityPage />} />
+          </Route>
+        </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

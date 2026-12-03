@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginDTO } from "@almarx/shared";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { useAuth } from "../context/AuthContext";
@@ -12,6 +12,8 @@ function LoginPage() {
   const { login, user } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? "/";
   const {
     register,
     handleSubmit,
@@ -19,14 +21,14 @@ function LoginPage() {
   } = useForm<LoginDTO>({ resolver: zodResolver(loginSchema) });
 
   useEffect(() => {
-    if (user) navigate("/", { replace: true });
-  }, [user, navigate]);
+    if (user) navigate(from, { replace: true });
+  }, [user, navigate, from]);
 
   const onSubmit = handleSubmit(async (values) => {
     try {
       await login(values);
       showToast("¡Bienvenido de nuevo!", "success");
-      navigate("/", { replace: true });
+      navigate(from, { replace: true });
     } catch (error) {
       showToast(
         error instanceof Error ? error.message : "No se pudo iniciar sesión",
