@@ -24,6 +24,7 @@ function AppRoutes() {
               preset={OFFERS_PRESET}
               title="Ofertas"
               subtitle="Productos con precio especial por tiempo limitado."
+              wide
             />
           }
         />
