@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { authService } from "../services/auth";
+import { localAuthService } from "../services/localAuth";
 import { readStorage, writeStorage } from "../services/storage";
 import type { AuthUser, LoginPayload, RegisterPayload } from "../types/auth";
 
@@ -45,7 +45,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
     setStatus("loading");
 
-    authService
+    localAuthService
       .getProfile(token)
       .then((profile) => {
         if (!active) return;
@@ -77,7 +77,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (payload: LoginPayload) => {
-      const result = await authService.login(payload);
+      const result = await localAuthService.login(payload);
       persistSession(result.token, result.user);
       return result.user;
     },
@@ -86,7 +86,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (payload: RegisterPayload) => {
-      const result = await authService.register(payload);
+      const result = await localAuthService.register(payload);
       persistSession(result.token, result.user);
       return result.user;
     },

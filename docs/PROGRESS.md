@@ -91,7 +91,9 @@
 - Registro con email normalizado, rol `CLIENT` y cuenta activa (la verificación por correo queda pendiente).
 - Login con JWT; `/user/login` y `/user/register` devuelven `{ token, user }`; `/user/me` devuelve el perfil normalizado.
 - Validadores de registro y login (email, contraseña y campos obligatorios).
-- Frontend: cliente API, `AuthContext` con persistencia en `localStorage`, `LoginPage` y `RegisterPage` con React Hook Form + Zod, navbar con nombre y cierre de sesión.
+- Backend listo para autenticar con JWT; el frontend todavía no lo consume.
+- Frontend: `AuthContext` con persistencia en `localStorage`, `LoginPage` y `RegisterPage` con React Hook Form + Zod, navbar con nombre y cierre de sesión.
+- Autenticación local temporal: los usuarios registrados se guardan en `localStorage` (`almarx:auth-users`) con contraseña hasheada y el login valida contra ese almacenamiento.
 - Tests de casos de uso y rutas de autenticación.
 
 ### Pendiente de Etapa 3
