@@ -1,27 +1,38 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema, type LoginDTO } from "@almarx/shared";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
+import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
-const loginSchema = z.object({
-  email: z.string().min(1, "Ingresá tu correo").email("Ingresá un correo válido"),
-  password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
-});
-
-type LoginValues = z.infer<typeof loginSchema>;
-
 function LoginPage() {
+  const { login, user } = useAuth();
   const { showToast } = useToast();
+  const navigate = useNavigate();
   const {
     register,
     handleSubmit,
-    formState: { errors },
-  } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
+    formState: { errors, isSubmitting },
+  } = useForm<LoginDTO>({ resolver: zodResolver(loginSchema) });
 
-  const onSubmit = handleSubmit(() => {
-    showToast("El acceso con usuario estará disponible en la Etapa 3", "info");
+  useEffect(() => {
+    if (user) navigate("/", { replace: true });
+  }, [user, navigate]);
+
+  const onSubmit = handleSubmit(async (values) => {
+    try {
+      await login(values);
+      showToast("¡Bienvenido de nuevo!", "success");
+      navigate("/", { replace: true });
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "No se pudo iniciar sesión",
+        "error",
+      );
+    }
   });
 
   return (
@@ -49,12 +60,12 @@ function LoginPage() {
             error={errors.password?.message}
             {...register("password")}
           />
-          <Button type="submit" size="lg" fullWidth>
-            Ingresar
+          <Button type="submit" size="lg" fullWidth disabled={isSubmitting}>
+            {isSubmitting ? "Ingresando..." : "Ingresar"}
           </Button>
         </form>
         <p className="auth-card__footer">
-          El registro y la verificación por correo se habilitan en la Etapa 3.
+          ¿No tenés cuenta? <Link to="/registro">Crear cuenta</Link>
         </p>
       </div>
     </div>

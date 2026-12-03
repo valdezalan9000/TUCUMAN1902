@@ -8,6 +8,7 @@ import { HomePage } from "../pages/HomePage";
 import { LoginPage } from "../pages/LoginPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { ProductPage } from "../pages/ProductPage";
+import { RegisterPage } from "../pages/RegisterPage";
 
 const OFFERS_PRESET = { onlyOffers: true };
 
@@ -33,6 +34,7 @@ function AppRoutes() {
         <Route path="carrito" element={<CartPage />} />
         <Route path="favoritos" element={<FavoritesPage />} />
         <Route path="login" element={<LoginPage />} />
+        <Route path="registro" element={<RegisterPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

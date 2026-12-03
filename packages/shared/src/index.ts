@@ -28,14 +28,54 @@ const searchSchema = z.object({
   query: z.string().trim().max(120),
 });
 
+const loginSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, "Ingresá tu correo")
+    .email("Ingresá un correo válido"),
+  password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
+});
+
+const registerSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "El nombre debe tener al menos 2 caracteres")
+      .max(80, "El nombre es demasiado largo"),
+    lastname: z
+      .string()
+      .trim()
+      .min(2, "El apellido debe tener al menos 2 caracteres")
+      .max(80, "El apellido es demasiado largo"),
+    email: z
+      .string()
+      .trim()
+      .min(1, "Ingresá tu correo")
+      .email("Ingresá un correo válido"),
+    password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Las contraseñas no coinciden",
+    path: ["confirmPassword"],
+  });
+
 type ProductDTO = z.infer<typeof productSchema>;
 type SearchDTO = z.infer<typeof searchSchema>;
+type LoginDTO = z.infer<typeof loginSchema>;
+type RegisterDTO = z.infer<typeof registerSchema>;
 
 export {
   CURRENCIES,
   PRODUCT_CATEGORIES,
   productSchema,
   searchSchema,
+  loginSchema,
+  registerSchema,
   type ProductDTO,
   type SearchDTO,
+  type LoginDTO,
+  type RegisterDTO,
 };

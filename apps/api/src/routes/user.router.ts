@@ -8,9 +8,24 @@ import { body } from "express-validator";
 const userRouter = Router();
 
 const registerValidator = [
-  body("name").notEmpty().withMessage("El nombre es obligatorio"),
-  body("lastname").notEmpty().withMessage("El apellido es obligatorio"),
-  body("email").isEmail().withMessage("El correo no es válido"),
+  body("name").trim().notEmpty().withMessage("El nombre es obligatorio"),
+  body("lastname").trim().notEmpty().withMessage("El apellido es obligatorio"),
+  body("email")
+    .trim()
+    .toLowerCase()
+    .isEmail()
+    .withMessage("El correo no es válido"),
+  body("password")
+    .isLength({ min: 8 })
+    .withMessage("La contraseña debe tener al menos 8 caracteres"),
+];
+
+const loginValidator = [
+  body("email")
+    .trim()
+    .toLowerCase()
+    .isEmail()
+    .withMessage("El correo no es válido"),
   body("password")
     .isLength({ min: 8 })
     .withMessage("La contraseña debe tener al menos 8 caracteres"),
@@ -18,7 +33,7 @@ const registerValidator = [
 
 userRouter.post("/", registerValidator, validator, userControllers.create);
 userRouter.post("/register", registerValidator, validator, userControllers.create);
-userRouter.post("/login", userControllers.checkCredentials);
+userRouter.post("/login", loginValidator, validator, userControllers.checkCredentials);
 userRouter.get("/me", verifyToken, userControllers.getProfile);
 userRouter.patch(
   "/me",

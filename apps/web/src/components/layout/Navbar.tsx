@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { searchSchema, type SearchDTO } from "@almarx/shared";
 import { Link, NavLink, useNavigate, useSearchParams } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { useFavorites } from "../../context/FavoritesContext";
 import { useSettings } from "../../context/SettingsContext";
@@ -21,6 +22,7 @@ function Navbar() {
   const { storeName } = useSettings();
   const { count } = useCart();
   const { ids } = useFavorites();
+  const { user, logout } = useAuth();
   const queryFromUrl = searchParams.get("q") ?? "";
   const { register, handleSubmit, reset } = useForm<SearchDTO>({
     resolver: zodResolver(searchSchema),
@@ -83,9 +85,18 @@ function Navbar() {
             <CartIcon size={19} />
             {count > 0 && <span className="icon-button__count">{count}</span>}
           </Link>
-          <Link className="icon-button" to="/login" aria-label="Ingresar a mi cuenta">
-            <UserIcon size={19} />
-          </Link>
+          {user ? (
+            <div className="nav-user">
+              <span className="nav-user__name">Hola, {user.name}</span>
+              <button type="button" className="nav-user__logout" onClick={logout}>
+                Salir
+              </button>
+            </div>
+          ) : (
+            <Link className="icon-button" to="/login" aria-label="Ingresar a mi cuenta">
+              <UserIcon size={19} />
+            </Link>
+          )}
           <button
             type="button"
             className="icon-button menu-toggle"
@@ -112,9 +123,27 @@ function Navbar() {
           <Link to="/carrito" onClick={() => setMobileOpen(false)}>
             Carrito
           </Link>
-          <Link to="/login" onClick={() => setMobileOpen(false)}>
-            Ingresar
-          </Link>
+          {user ? (
+            <button
+              type="button"
+              className="mobile-panel__logout"
+              onClick={() => {
+                logout();
+                setMobileOpen(false);
+              }}
+            >
+              Cerrar sesión ({user.name})
+            </button>
+          ) : (
+            <>
+              <Link to="/login" onClick={() => setMobileOpen(false)}>
+                Ingresar
+              </Link>
+              <Link to="/registro" onClick={() => setMobileOpen(false)}>
+                Crear cuenta
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>

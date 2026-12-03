@@ -47,7 +47,9 @@ pnpm test         # Ejecuta las pruebas
 
 ## Variables de entorno
 
-Crea un archivo `.env` en la raíz tomando como base `.env.example`:
+### API
+
+Creá `apps/api/.env` tomando como base el `.env.example` de la raíz (pnpm ejecuta los scripts con el directorio de trabajo en `apps/api`):
 
 ```
 MONGO_URI=
@@ -66,6 +68,14 @@ ADMIN_EMAIL=
 ADMIN_PASSWORD=
 ADMIN_NAME=
 ADMIN_LASTNAME=
+```
+
+### Web
+
+Opcional, creá `apps/web/.env` para apuntar a otra URL de API:
+
+```
+VITE_API_URL=http://localhost:3001
 ```
 
 ## Estado del proyecto
