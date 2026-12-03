@@ -3,7 +3,7 @@ import { User, UserModel } from "../models/user.model";
 
 const userRepository = {
   create: async (user: User) => {
-    await UserModel.create(user);
+    return await UserModel.create(user);
   },
   findByEmail: async (email: string): Promise<HydratedDocument<User> | null> => {
     return await UserModel.findOne({ email });

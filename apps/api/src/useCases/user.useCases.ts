@@ -1,36 +1,94 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
-import { isValidObjectId } from "mongoose";
+import { HydratedDocument, isValidObjectId } from "mongoose";
 import { AppError } from "../errors/AppError";
 import { USER_ROLE, User } from "../models/user.model";
 import { userServices } from "../services/user.service";
 
 dotenv.config();
 
+interface AuthUser {
+  id: string;
+  name: string;
+  lastname: string;
+  email: string;
+  role: USER_ROLE;
+}
+
+interface AuthResult {
+  token: string;
+  user: AuthUser;
+}
+
 function userNotFound(): AppError {
   return new AppError("USER-NOT-FOUND", "Usuario no encontrado", 404);
 }
 
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+function toAuthUser(user: HydratedDocument<User>): AuthUser {
+  return {
+    id: String(user._id),
+    name: user.name,
+    lastname: user.lastname,
+    email: user.email,
+    role: user.role ?? USER_ROLE.CLIENT,
+  };
+}
+
+function signToken(user: HydratedDocument<User>): string {
+  const jwtSecret = process.env.JWT_KEY;
+  if (!jwtSecret || jwtSecret.length < 16) {
+    throw new AppError(
+      "JWT-NOT-CONFIGURED",
+      "El servidor no tiene configurada la autenticación",
+      500,
+    );
+  }
+
+  return jwt.sign(
+    {
+      id: user._id,
+      name: user.name,
+      lastname: user.lastname,
+      email: user.email,
+      role: user.role ?? USER_ROLE.CLIENT,
+    },
+    jwtSecret,
+    { expiresIn: "1h" },
+  );
+}
+
 const userUseCases = {
-  create: async (user: User) => {
-    const userExists = await userServices.findByEmail(user.email);
+  create: async (user: User): Promise<AuthResult> => {
+    const email = normalizeEmail(user.email);
+    const userExists = await userServices.findByEmail(email);
     if (userExists) {
       throw new AppError("USER-ALREADY-EXISTS", "El usuario ya existe", 400);
     }
 
     const passwordHashed = await bcrypt.hash(user.password, 10);
-    await userServices.create({
+    const created = await userServices.create({
       ...user,
+      name: user.name.trim(),
+      lastname: user.lastname.trim(),
+      email,
       password: passwordHashed,
       role: USER_ROLE.CLIENT,
-      active: false,
+      active: true,
     });
+
+    return { token: signToken(created), user: toAuthUser(created) };
   },
   checkCredentials: async (
     userCredentials: Pick<User, "email" | "password">,
-  ) => {
-    const userExists = await userServices.findByEmail(userCredentials.email);
+  ): Promise<AuthResult> => {
+    const userExists = await userServices.findByEmail(
+      normalizeEmail(userCredentials.email),
+    );
     if (!userExists) {
       throw new AppError("INVALID-CREDENTIALS", "Credenciales inválidas", 401);
     }
@@ -46,32 +104,13 @@ const userUseCases = {
       throw new AppError("USER-INACTIVE", "El usuario está inactivo", 403);
     }
 
-    const jwtSecret = process.env.JWT_KEY;
-    if (!jwtSecret || jwtSecret.length < 16) {
-      throw new AppError(
-        "JWT-NOT-CONFIGURED",
-        "El servidor no tiene configurada la autenticación",
-        500,
-      );
-    }
-
-    return jwt.sign(
-      {
-        id: userExists._id,
-        name: userExists.name,
-        lastname: userExists.lastname,
-        email: userExists.email,
-        role: userExists.role ?? USER_ROLE.CLIENT,
-      },
-      jwtSecret,
-      { expiresIn: "1h" },
-    );
+    return { token: signToken(userExists), user: toAuthUser(userExists) };
   },
   getProfile: async (id: string) => {
     if (!isValidObjectId(id)) throw userNotFound();
     const user = await userServices.findById(id);
     if (!user) throw userNotFound();
-    return user;
+    return toAuthUser(user);
   },
   updateProfile: async (id: string, data: Partial<Pick<User, "name" | "lastname">>) => {
     if (!isValidObjectId(id)) throw userNotFound();

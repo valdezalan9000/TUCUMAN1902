@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "./app";
 import { categoryUseCases } from "./useCases/category.useCases";
 import { productUseCases } from "./useCases/product.useCases";
+import { userUseCases } from "./useCases/user.useCases";
 
 vi.mock("./useCases/product.useCases", () => ({
   productUseCases: {
@@ -22,6 +23,18 @@ vi.mock("./useCases/category.useCases", () => ({
     create: vi.fn(),
     update: vi.fn(),
     deleteById: vi.fn(),
+  },
+}));
+
+vi.mock("./useCases/user.useCases", () => ({
+  userUseCases: {
+    create: vi.fn(),
+    checkCredentials: vi.fn(),
+    getProfile: vi.fn(),
+    list: vi.fn(),
+    updateRole: vi.fn(),
+    updateActive: vi.fn(),
+    deactivate: vi.fn(),
   },
 }));
 
@@ -48,6 +61,7 @@ vi.mock("./middleware/jwt", () => ({
 const app = createApp({ skipDbCheck: true });
 const mockedProducts = vi.mocked(productUseCases);
 const mockedCategories = vi.mocked(categoryUseCases);
+const mockedUsers = vi.mocked(userUseCases);
 
 const validProduct = {
   name: "Gift card de prueba",
@@ -71,6 +85,14 @@ describe("API v1", () => {
       hasNextPage: false,
     });
     mockedCategories.list.mockResolvedValue([]);
+    mockedUsers.create.mockResolvedValue({
+      token: "token-de-prueba",
+      user: { id: "1", name: "Ana", lastname: "Perez", email: "ana@example.com", role: "CLIENT" },
+    } as never);
+    mockedUsers.checkCredentials.mockResolvedValue({
+      token: "token-de-prueba",
+      user: { id: "1", name: "Ana", lastname: "Perez", email: "ana@example.com", role: "CLIENT" },
+    } as never);
   });
 
   it("responde health sin base de datos", async () => {
@@ -160,5 +182,45 @@ describe("API v1", () => {
     const response = await request(app).get("/api/v1/no-existe");
 
     expect(response.status).toBe(404);
+  });
+
+  it("registra un usuario y devuelve token", async () => {
+    const response = await request(app).post("/api/v1/user/register").send({
+      name: "Ana",
+      lastname: "Perez",
+      email: "Ana@Example.COM",
+      password: "12345678",
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body.token).toBe("token-de-prueba");
+    expect(mockedUsers.create).toHaveBeenCalledWith(
+      expect.objectContaining({ email: "ana@example.com" }),
+    );
+  });
+
+  it("rechaza un registro inválido", async () => {
+    const response = await request(app).post("/api/v1/user/register").send({
+      name: "A",
+      lastname: "Perez",
+      email: "no-es-email",
+      password: "123",
+    });
+
+    expect(response.status).toBe(400);
+    expect(mockedUsers.create).not.toHaveBeenCalled();
+  });
+
+  it("loguea un usuario con credenciales válidas", async () => {
+    const response = await request(app)
+      .post("/api/v1/user/login")
+      .send({ email: "ana@example.com", password: "12345678" });
+
+    expect(response.status).toBe(200);
+    expect(response.body.token).toBe("token-de-prueba");
+    expect(mockedUsers.checkCredentials).toHaveBeenCalledWith({
+      email: "ana@example.com",
+      password: "12345678",
+    });
   });
 });

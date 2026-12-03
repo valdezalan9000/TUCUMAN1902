@@ -7,16 +7,16 @@ import { getParam } from "./params";
 const userControllers = {
   create: async (req: Request, res: Response) => {
     try {
-      await userUseCases.create(req.body);
-      res.status(201).json({ message: "Usuario creado con éxito" });
+      const result = await userUseCases.create(req.body);
+      res.status(201).json({ message: "Usuario creado con éxito", ...result });
     } catch (error) {
       sendError(res, error);
     }
   },
   checkCredentials: async (req: Request, res: Response) => {
     try {
-      const token = await userUseCases.checkCredentials(req.body);
-      res.status(200).json({ message: "Usuario logueado correctamente", token });
+      const result = await userUseCases.checkCredentials(req.body);
+      res.status(200).json({ message: "Usuario logueado correctamente", ...result });
     } catch (error) {
       sendError(res, error);
     }

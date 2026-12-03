@@ -4,7 +4,7 @@ import { userRepository } from "../repositories/user.repository";
 
 const userServices = {
   create: async (user: User) => {
-    await userRepository.create(user);
+    return await userRepository.create(user);
   },
   findByEmail: async (email: string): Promise<HydratedDocument<User> | null> => {
     return await userRepository.findByEmail(email);
