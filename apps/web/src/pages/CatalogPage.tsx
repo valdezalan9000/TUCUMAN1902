@@ -15,9 +15,10 @@ interface CatalogPageProps {
   preset?: Partial<CatalogFilters>;
   title?: string;
   subtitle?: string;
+  wide?: boolean;
 }
 
-function CatalogPage({ preset = {}, title, subtitle }: CatalogPageProps) {
+function CatalogPage({ preset = {}, title, subtitle, wide = false }: CatalogPageProps) {
   const [params, setParams] = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filters = useMemo(
@@ -60,7 +61,7 @@ function CatalogPage({ preset = {}, title, subtitle }: CatalogPageProps) {
         </p>
       </div>
 
-      <div className="catalog-layout">
+      <div className={`catalog-layout${wide ? " catalog-layout--wide" : ""}`}>
         <div className="catalog-sidebar" hidden={!filtersOpen}>
           <CatalogFiltersPanel
             filters={filters}
