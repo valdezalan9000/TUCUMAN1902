@@ -1,4 +1,5 @@
 import { BrowserRouter } from "react-router-dom";
+import { AuthProvider } from "../context/AuthContext";
 import { CartProvider } from "../context/CartContext";
 import { FavoritesProvider } from "../context/FavoritesContext";
 import { SettingsProvider } from "../context/SettingsContext";
@@ -10,11 +11,13 @@ function App() {
     <BrowserRouter>
       <SettingsProvider>
         <ToastProvider>
-          <CartProvider>
-            <FavoritesProvider>
-              <AppRoutes />
-            </FavoritesProvider>
-          </CartProvider>
+          <AuthProvider>
+            <CartProvider>
+              <FavoritesProvider>
+                <AppRoutes />
+              </FavoritesProvider>
+            </CartProvider>
+          </AuthProvider>
         </ToastProvider>
       </SettingsProvider>
     </BrowserRouter>

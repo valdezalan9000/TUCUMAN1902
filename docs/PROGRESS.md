@@ -82,9 +82,26 @@
 3. `pnpm dev` y abrir `http://localhost:5173`.
 4. Para la API: configurar `.env` con `MONGO_URI`, `JWT_KEY` y las variables `ADMIN_*`; ejecutar `pnpm --filter @almarx/api seed-users` y `pnpm --filter @almarx/api dev`; probar `/api/v1/health`, `/api/v1/product` y `/api/v1/category`.
 
+## Etapa 3 — Autenticación (en curso)
+
+**Estado: parcial.** Registro y login locales funcionales.
+
+### Entregado
+
+- Registro con email normalizado, rol `CLIENT` y cuenta activa (la verificación por correo queda pendiente).
+- Login con JWT; `/user/login` y `/user/register` devuelven `{ token, user }`; `/user/me` devuelve el perfil normalizado.
+- Validadores de registro y login (email, contraseña y campos obligatorios).
+- Frontend: cliente API, `AuthContext` con persistencia en `localStorage`, `LoginPage` y `RegisterPage` con React Hook Form + Zod, navbar con nombre y cierre de sesión.
+- Tests de casos de uso y rutas de autenticación.
+
+### Pendiente de Etapa 3
+
+- Verificación de correo con Resend y activación por email.
+- Recuperación de contraseña y alertas de inicio de sesión.
+
 ## Pendiente
 
-- Etapa 3: autenticación completa, verificación de correo con Resend, roles y alertas de login.
+- Etapa 3 (resto): verificación de correo con Resend, recuperación de contraseña y alertas de login.
 - Etapa 4: carrito/favoritos en MongoDB, checkout, pagos y webhooks.
 - Etapa 5: entrega manual y correos.
 - Etapa 6: panel administrativo.
@@ -99,6 +116,6 @@
 - Retomar desde Git Bash: `alm`.
 - Alternativas: `opencode --session ses_ddb33136dffeAPVLcxDBS9tUI3` o `opencode --continue`.
 - Si el ID no existe: `opencode session list` y `/sessions` dentro del TUI.
-- Estado: Etapa 2 completada; pendiente de confirmación para Etapa 3.
+- Estado: Etapa 2 completada; Etapa 3 parcial (registro/login locales funcionales).
 
 No se avanza a la siguiente etapa sin confirmación explícita.
